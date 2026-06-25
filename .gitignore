@@ -1,0 +1,3 @@
+node_modules
+couch.sqlite
+couchsqlite_*.json

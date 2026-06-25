@@ -1,0 +1,26 @@
+{
+  "name": "couchsqlite",
+  "version": "1.0.0",
+  "description": "CouchDB/Cloudant --> SQLite p.o.c",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glynnbird/couchsqlite.git"
+  },
+  "keywords": [
+    "CouchDB",
+    "SQLite"
+  ],
+  "author": "Glynn Bird <glynn.bird@gmail.com>",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/glynnbird/couchsqlite/issues"
+  },
+  "homepage": "https://github.com/glynnbird/couchsqlite#readme",
+  "dependencies": {
+    "@ibm-cloud/cloudant": "^0.12.22"
+  }
+}
