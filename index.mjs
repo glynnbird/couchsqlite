@@ -26,6 +26,9 @@ let lastSeq
 // a Node.js stream transformer that takes a stream of individual
 // changes and groups them into batches of BATCH_SIZE except the
 // last batch which may be smaller.
+// how long (ms) to wait for more items before flushing a partial batch
+const BATCH_TIMEOUT_MS = 500
+
 const batcher = new Transform({
   readableObjectMode: true,
   writableObjectMode: true,
@@ -43,18 +46,30 @@ const batcher = new Transform({
 
     // push the change into our batch array
     batch.push(obj)
-    // if we have at least a full batch
+
+    // reset the idle timer — if no new item arrives within BATCH_TIMEOUT_MS
+    // we flush the partial batch rather than waiting for a full BATCH_SIZE
+    clearTimeout(this._batchTimer)
+    this._batchTimer = setTimeout(() => {
+      if (batch.length > 0) {
+        this.push(batch.splice(0))
+      }
+    }, BATCH_TIMEOUT_MS)
+
+    // if we have at least a full batch, flush immediately
     if (batch.length >= BATCH_SIZE) {
-      // send a full batch to the next thing in the pipeline
+      clearTimeout(this._batchTimer)
       this.push(batch.splice(0, BATCH_SIZE))
     }
     callback()
   },
   flush(callback) {
+    // cancel any pending idle timer
+    clearTimeout(this._batchTimer)
     // handle the any remaining buffered data
     if (batch.length > 0) {
       // send anything left as a final batch
-      this.push(batch)
+      this.push(batch.splice(0))
     }
     callback()
   }
